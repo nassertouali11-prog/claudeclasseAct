@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qui de la classe?</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap">
+<style>
+  :root{--bg:#0d3b2e;--panel:#fff;--ink:#1c1440;--soft:#d9efe4;--a:#e8344e;--b:#1565d8;--c:#d99a00;--d:#23862d}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;min-height:100vh;background:var(--bg);color:#fff;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:760px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:16px;text-align:center}
+  h1{font-size:clamp(2rem,8vw,3.4rem);margin:0;line-height:1.05}
+  h2{font-size:clamp(1.4rem,5vw,2.3rem);margin:0;text-wrap:balance}
+  p{margin:0;color:var(--soft)}
+  .card{background:var(--panel);color:var(--ink);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;text-align:left}
+  .card p{color:#5a5378}
+  label{font-weight:700;display:flex;flex-direction:column;gap:6px}
+  input,textarea{font:inherit;font-weight:400;width:100%;padding:12px;border:2px solid #cbc5e6;border-radius:10px;color:var(--ink);background:#fff}
+  textarea{min-height:130px;resize:vertical}
+  button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:14px 18px;color:#fff;background-color:var(--b);cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.28)}
+  button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+  button.red{background-color:var(--a)} button.green{background-color:var(--d)} button.plain{background-color:#8c1c2b}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .code{font-size:clamp(3.2rem,17vw,7rem);font-weight:900;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .chip{background:#fff;color:var(--ink);border-radius:99px;padding:6px 14px;font-weight:700}
+  .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+  .opts button:nth-child(4n+1){background-color:var(--a)} .opts button:nth-child(4n+2){background-color:var(--b)}
+  .opts button:nth-child(4n+3){background-color:var(--c)} .opts button:nth-child(4n){background-color:var(--d)}
+  .opts button{overflow-wrap:anywhere}
+  .bar{display:flex;flex-direction:column;gap:4px;text-align:left;font-weight:800}
+  .bar span{display:flex;justify-content:space-between;gap:12px}
+  .track{background:rgba(255,255,255,.15);border-radius:8px;height:22px;overflow:hidden}
+  .fill{height:100%;background:var(--a)}
+  .bar:nth-child(2) .fill{background:#3b8cff} .bar:nth-child(3) .fill{background:#ffc226} .bar:nth-child(n+4) .fill{background:#3fc24b}
+  .big{font-size:2rem;font-weight:900;font-variant-numeric:tabular-nums}
+  .pic{font-size:clamp(5rem,22vw,9rem);line-height:1.15}
+  img.pic{max-height:36vh;max-width:100%;margin:0 auto;border-radius:14px;object-fit:contain}
+  .media{border-top:1px solid #ddd8f0;padding-top:10px;display:flex;flex-direction:column;gap:6px}
+  .media label{font-weight:400;font-size:.9rem}
+  body{background:#0a1330}
+  #scene,#garland{position:fixed;left:0;top:0;width:100%;pointer-events:none}
+  #scene{height:100%;z-index:0} #garland{height:110px;z-index:2}
+  main{position:relative;z-index:1;padding-top:116px;padding-bottom:180px}
+  h1,h2,main>p{text-shadow:0 2px 8px rgba(0,0,0,.85)}
+  h1{font-family:"Mountains of Christmas",Georgia,serif;font-size:clamp(2.6rem,11vw,4.6rem);color:#ffe29a}
+  .card{position:relative;background:linear-gradient(#fffdf7,#f6efe0);border:1px solid #d9b45b;box-shadow:0 0 0 5px #9d1b2e,0 0 0 7px #d9b45b,0 18px 40px rgba(0,0,0,.5);margin-top:14px}
+  .card:not([style])::before{content:"";position:absolute;left:-9px;right:-9px;top:-17px;height:24px;pointer-events:none;border-radius:14px 14px 0 0;background:radial-gradient(circle at 12px 8px,#fff 12px,transparent 13px) 0 0/27px 24px repeat-x,linear-gradient(#fff,#fff) 0 0/100% 12px no-repeat;filter:drop-shadow(0 2px 1px rgba(80,110,160,.45))}
+  .code{color:#fff;text-shadow:0 0 24px #ffd66b,0 4px 0 #9d1b2e}
+  button{background-image:linear-gradient(rgba(255,255,255,.22),transparent 55%)}
+  .bar span{text-shadow:0 1px 3px #000}
+  .warn{background:#ffd23f;color:var(--ink);border-radius:10px;padding:10px;font-weight:700}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<canvas id="garland" aria-hidden="true"></canvas>
+<main>
+  <div id="warn" class="warn" hidden role="status"></div>
+  <div id="app" style="display:contents"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+"use strict";
+// Servidors públics gratuïts que fan de pont entre els mòbils. El primer número del codi diu quin s'usa.
+const BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+const ROOT = "quidelaclasse-v1/";
+
+const PREGUNTES = [
+"Qui arribaria tard fins i tot el dia del seu casament?",
+"Qui s'adormiria en un examen?",
+"Qui acabaria sent famós o famosa?",
+"Qui es perdria fins i tot amb el GPS?",
+"Qui sobreviuria més temps en una illa deserta?",
+"Qui sobreviuria menys en un apocalipsi zombi?",
+"Qui es gastaria tota la loteria en un dia?",
+"Qui parla més sense respirar?",
+"Qui es posaria a riure en el moment més seriós?",
+"Qui seria el millor professor o professora?",
+"Qui es deixaria el mòbil a la nevera?",
+"Qui tindria deu gats d'aquí a vint anys?",
+"Qui guanyaria un concurs de menjar pizza?",
+"Qui faria amistat amb un desconegut en cinc minuts?",
+"Qui diria «ja hi soc» quan encara no ha sortit de casa?",
+"Qui acabaria sent president o presidenta?",
+"Qui ploraria amb una pel·lícula de dibuixos?",
+"Qui faria els deures cinc minuts abans de classe?",
+"Qui se n'aniria a viure a l'altra punta del món?",
+"Qui organitzaria el retrobament de la classe d'aquí a deu anys?"
+];
+
+const DIBUIXOS = ["💍","😴","🌟","🗺️","🏝️","🧟","💸","🗣️","😂","🍎","📱","🐈","🍕","🤝","🏃","🏛️","😭","📚","✈️","🎉"];
+const dibuix = (q) => DIBUIXOS[PREGUNTES.indexOf(q)] || "🤔";
+const picture = (q, src) => src ? h("img", {className:"pic", src, alt:""}) : h("div", {className:"pic", ariaHidden:"true"}, dibuix(q));
+
+/* ---------- FOTOS I ÀUDIOS (es guarden només a l'aparell que porta el joc) ---------- */
+const media = new Map();
+let db = null;
+const dbReady = new Promise((done) => {
+  try {
+    const r = indexedDB.open("quidelaclasse", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("m");
+    r.onerror = () => done();
+    r.onsuccess = () => {
+      db = r.result;
+      const c = db.transaction("m").objectStore("m").openCursor();
+      c.onerror = () => done();
+      c.onsuccess = () => { const x = c.result; if (x){ media.set(x.key, x.value); x.continue(); } else done(); };
+    };
+  } catch(e){ done(); }
+});
+function saveMedia(key, patch){
+  const v = Object.assign({}, media.get(key), patch);
+  media.set(key, v);
+  try { db.transaction("m", "readwrite").objectStore("m").put(v, key); }
+  catch(e){ warn("No s'ha pogut guardar el fitxer. Es perdrà si recarregues la pàgina."); }
+}
+function shrink(file){
+  return new Promise((ok, ko) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 640 / Math.max(img.width, img.height));
+      const c = h("canvas", {width:Math.round(img.width * k), height:Math.round(img.height * k)});
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", 0.72));
+    };
+    img.onerror = ko;
+    img.src = url;
+  });
+}
+
+/* ---------- MÚSICA ---------- */
+let audioCtx = null, song = null, melody = null;
+function stopMusic(){
+  if (song){ song.pause(); URL.revokeObjectURL(song.src); song = null; }
+  clearInterval(melody); melody = null;
+}
+function playMusic(q){
+  stopMusic();
+  const own = media.get(q), m = own && own.audio ? own : media.get("*");
+  if (m && m.audio){
+    song = new Audio(URL.createObjectURL(m.audio));
+    song.loop = true;
+    const a = song;
+    a.onloadedmetadata = () => { a.currentTime = Math.min(m.start || 0, a.duration || 0); };
+    a.play().catch(() => warn("No s'ha pogut reproduir aquest àudio."));
+    return;
+  }
+  // Sense àudio propi: una melodia curta feta pel navegador.
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx.resume();
+    // La melodia surt del text de la pregunta: cada una sona diferent.
+    let seed = [...q].reduce((a,c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const scale = [262,294,330,392,440,523,587,659];
+    const notes = Array.from({length:8}, () => { seed = (seed * 1664525 + 1013904223) >>> 0; return scale[seed >>> 29]; });
+    const wave = ["triangle","sine","square"][seed % 3], speed = 220 + (seed >>> 8) % 160;
+    let n = 0;
+    melody = setInterval(() => {
+      const o = audioCtx.createOscillator(), v = audioCtx.createGain(), t = audioCtx.currentTime;
+      o.type = wave; o.frequency.value = notes[n++ % notes.length];
+      v.gain.setValueAtTime(wave === "square" ? 0.05 : 0.12, t); v.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+      o.connect(v).connect(audioCtx.destination); o.start(t); o.stop(t + 0.26);
+    }, speed);
+  } catch(e){}
+}
+function mediaFields(key, title){
+  const m = media.get(key) || {};
+  const summary = () => { const v = media.get(key) || {}; return [v.image && "Foto guardada", v.audio && "Àudio: " + v.audioName].filter(Boolean).join(" · "); };
+  const status = h("p", null, summary());
+  const row = h("div", {className:"media"}, h("b", null, title));
+  if (key !== "*") row.append(h("label", null, "Imatge", h("input", {type:"file", accept:"image/*", onchange:async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try { saveMedia(key, {image:await shrink(f)}); status.textContent = summary(); }
+    catch(err){ status.textContent = "Aquesta imatge no es pot llegir. Prova amb un JPG o PNG."; }
+  }})));
+  row.append(
+    h("label", null, "Àudio (MP3)", h("input", {type:"file", accept:"audio/*", onchange:(e) => {
+      const f = e.target.files[0]; if (!f) return;
+      saveMedia(key, {audio:f, audioName:f.name}); status.textContent = summary();
+    }})),
+    h("label", null, "Comença al segon", h("input", {type:"number", min:0, value:m.start || 0, onchange:(e) => saveMedia(key, {start:Math.max(0, +e.target.value || 0)})})),
+    status,
+    h("button", {type:"button", className:"plain", onclick:() => { saveMedia(key, {image:null, audio:null, audioName:null, start:0}); status.textContent = "Tret"; }}, "Treure foto i àudio"));
+  return row;
+}
+
+/* ---------- DECORACIÓ DE NADAL ---------- */
+(() => {
+  const scene = document.getElementById("scene"), top = document.getElementById("garland");
+  const bg = document.createElement("canvas"), deco = document.createElement("canvas");
+  const sc = scene.getContext("2d"), tc = top.getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W = 0, H = 0, D = 1, flakes = [], bulbs = [], stars = [];
+  let seed = 1;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  function size(c, w, h){ c.width = w * D; c.height = h * D; const x = c.getContext("2d"); x.setTransform(D,0,0,D,0,0); return x; }
+  function circle(x, cx, cy, r, fill){ x.fillStyle = fill; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); }
+  function glow(x, cx, cy, r, color){ const g = x.createRadialGradient(cx,cy,0,cx,cy,r); g.addColorStop(0,color); g.addColorStop(1,"transparent"); circle(x,cx,cy,r,g); }
+  function hill(x, y, amp, c1, c2){
+    const g = x.createLinearGradient(0, y - amp, 0, H); g.addColorStop(0,c1); g.addColorStop(1,c2);
+    x.fillStyle = g; x.beginPath(); x.moveTo(0,H); x.lineTo(0,y);
+    x.bezierCurveTo(W*.25, y-amp*2, W*.45, y+amp, W*.65, y-amp*.3); x.bezierCurveTo(W*.8, y-amp*1.4, W*.92, y, W, y-amp*.5);
+    x.lineTo(W,H); x.fill();
+  }
+  // Avet: capes de branques irregulars amb neu a sobre.
+  function pine(x, cx, base, hgt, green){
+    x.fillStyle = "#24160f"; x.fillRect(cx - hgt*.035, base - hgt*.12, hgt*.07, hgt*.14);
+    for (let k = 0; k < 6; k++){
+      const y = base - hgt*.08 - k*hgt*.135, w = hgt*(.34 - k*.045), peak = y - hgt*.25;
+      const layer = (color, drop, spread) => {
+        x.fillStyle = color; x.beginPath(); x.moveTo(cx, peak);
+        x.quadraticCurveTo(cx + w*.4*spread, y - drop - hgt*.05, cx + w*spread, y - drop);
+        for (let j = 1; j <= 8; j++) x.lineTo(cx + w*spread - j*w*spread/4, y - drop - (j%2 ? hgt*.035 : -hgt*.008) + rnd()*hgt*.008);
+        x.quadraticCurveTo(cx - w*.4*spread, y - drop - hgt*.05, cx, peak); x.fill();
+      };
+      layer(green, 0, 1);
+      layer("rgba(225,238,255,.8)", hgt*.075, .62);
+      layer(green, hgt*.1, .56);
+    }
+  }
+  function paintBackground(){
+    const x = size(bg, W, H); seed = 7;
+    const sky = x.createLinearGradient(0,0,0,H); sky.addColorStop(0,"#050a1f"); sky.addColorStop(.55,"#14275a"); sky.addColorStop(1,"#3d5a8c");
+    x.fillStyle = sky; x.fillRect(0,0,W,H);
+    stars = Array.from({length:Math.round(W*H/7000)}, () => ({x:rnd()*W, y:rnd()*H*.65, r:rnd()*1.3+.3}));
+    stars.forEach(t => circle(x, t.x, t.y, t.r*.8, "rgba(255,255,255,.7)"));
+    const mx = W*.84, my = W < 600 ? 100 : 165, mr = Math.min(34, W*.07);
+    glow(x, mx, my, mr*4, "rgba(255,240,200,.3)"); circle(x, mx, my, mr, "#fdf3d3");
+    [[-.3,-.2,.22],[.25,.15,.16],[-.05,.45,.12]].forEach(([a,b,c]) => circle(x, mx+a*mr, my+b*mr, c*mr, "rgba(180,165,125,.28)"));
+    const u = Math.min(1, Math.max(.6, W/900));
+    hill(x, H-150*u, 34*u, "#8ba6cf", "#4d6a9c");
+    for (let i = 0; i < W/46; i++) pine(x, i*46 + rnd()*30, H - 130*u - rnd()*30, (50 + rnd()*40)*u, "#1b3a4a");
+    hill(x, H-85*u, 30*u, "#dbe8fb", "#8fabd6");
+    [[.04,210],[.13,140],[.9,230],[.98,160]].forEach(([a,hh]) => pine(x, W*a, H-40*u, hh*u, "#0f3b2c"));
+    // Cabana amb les finestres enceses
+    const cx = W*.67, cy = H-45*u, cw = 100*u, ch = 58*u;
+    glow(x, cx, cy-ch/2, cw*1.3, "rgba(255,180,80,.35)");
+    x.fillStyle = "#5a3320"; x.fillRect(cx-cw/2, cy-ch, cw, ch);
+    x.strokeStyle = "rgba(0,0,0,.3)"; for (let i = 1; i < 6; i++){ x.beginPath(); x.moveTo(cx-cw/2, cy-i*ch/6); x.lineTo(cx+cw/2, cy-i*ch/6); x.stroke(); }
+    x.fillStyle = "#6e2a25"; x.fillRect(cx+cw*.22, cy-ch-34*u, 12*u, 28*u);
+    const roof = (color, dy) => { x.fillStyle = color; x.beginPath(); x.moveTo(cx-cw*.66, cy-ch+dy+6*u); x.lineTo(cx, cy-ch-40*u+dy); x.lineTo(cx+cw*.66, cy-ch+dy+6*u); x.fill(); };
+    roof("#f4f8ff", -5*u); roof("#3b2117", 4*u);
+    [-.3,.18].forEach(a => { x.fillStyle = "#ffd36b"; x.fillRect(cx+a*cw, cy-ch*.68, cw*.16, ch*.32); x.fillStyle = "#5a3320"; x.fillRect(cx+a*cw+cw*.075, cy-ch*.68, 2*u, ch*.32); });
+    x.fillStyle = "#2c1810"; x.fillRect(cx-cw*.08, cy-ch*.55, cw*.16, ch*.55);
+    hill(x, H-30*u, 14*u, "#ffffff", "#c3d5f0");
+  }
+  // Garlanda: branques de pi, cable amb bombetes i boles de vidre.
+  function paintGarland(){
+    const x = size(deco, W, 110); seed = 3; bulbs = [];
+    const span = Math.max(130, W / Math.ceil(W/240));
+    const curve = (px) => 12 + Math.sin(Math.PI * ((px % span) / span)) * 30;
+    x.lineCap = "round";
+    for (let px = -10; px < W + 10; px += 2.2){
+      const y = curve(Math.max(0,px));
+      const a = rnd()*6.3, len = 9 + rnd()*15;
+      x.strokeStyle = ["#0e3d22","#165c31","#1f7a3f","#2c8c4c"][Math.floor(rnd()*4)];
+      x.lineWidth = 1.5; x.beginPath(); x.moveTo(px,y); x.lineTo(px + Math.cos(a)*len, y + Math.sin(a)*len*.8); x.stroke();
+    }
+    for (let px = span; px <= W; px += span){
+      [-1,1].forEach(d => { x.fillStyle = "#b3142d"; x.beginPath(); x.moveTo(px,14); x.quadraticCurveTo(px+d*30,-4,px+d*24,20); x.closePath(); x.fill();
+        x.beginPath(); x.moveTo(px,14); x.lineTo(px+d*16,48); x.lineTo(px+d*5,42); x.fill(); });
+      circle(x, px, 15, 6, "#e0344c");
+    }
+    for (let px = span/2; px < W; px += span){
+      const y = curve(px) + 27, color = Math.round(px/span) % 2 ? ["#ff6b78","#8d0c22"] : ["#ffe7a3","#a8760d"];
+      x.strokeStyle = "#d9b45b"; x.lineWidth = 1; x.beginPath(); x.moveTo(px, y-26); x.lineTo(px, y-12); x.stroke();
+      const g = x.createRadialGradient(px-5,y-5,1,px,y,15); g.addColorStop(0,"#fff"); g.addColorStop(.2,color[0]); g.addColorStop(1,color[1]);
+      circle(x, px, y, 13, g); x.fillStyle = "#d9b45b"; x.fillRect(px-4, y-17, 8, 5);
+    }
+    x.strokeStyle = "#07140d"; x.lineWidth = 2; x.beginPath();
+    for (let px = 0; px <= W; px += 4) x.lineTo(px, curve(px)+6);
+    x.stroke();
+    for (let px = 14, i = 0; px < W; px += 34, i++) bulbs.push({x:px, y:curve(px)+15, c:["255,70,85","255,205,70","80,230,120","90,180,255"][i%4], p:i*1.7});
+  }
+  function resize(){
+    if (innerWidth === W && Math.abs(innerHeight - H) < 120) return; // no repintar quan surt el teclat
+    W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1);
+    size(scene, W, H); size(top, W, 110); paintBackground(); paintGarland();
+    flakes = Array.from({length:Math.min(170, Math.round(W*H/6000))}, () => ({x:Math.random()*W, y:Math.random()*H, z:Math.random(), p:Math.random()*7}));
+  }
+  function frame(ms){
+    const t = ms / 1000;
+    sc.drawImage(bg, 0, 0, W, H);
+    for (let i = 0; i < stars.length; i += 6) glow(sc, stars[i].x, stars[i].y, 5, `rgba(255,255,255,${.5+.5*Math.sin(t*2+i)})`);
+    flakes.forEach(f => {
+      if (!still){ f.y += .3 + f.z*1.3; f.x += Math.sin(t + f.p) * .35; if (f.y > H+5){ f.y = -5; f.x = Math.random()*W; } }
+      glow(sc, f.x, f.y, 1.5 + f.z*3.5, `rgba(255,255,255,${.4+f.z*.6})`);
+    });
+    tc.clearRect(0,0,W,110); tc.drawImage(deco, 0, 0, W, 110);
+    bulbs.forEach(b => {
+      const a = still ? .9 : .65 + .35*Math.sin(t*2.6 + b.p);
+      glow(tc, b.x, b.y, 22, `rgba(${b.c},${a*.6})`);
+      tc.fillStyle = `rgb(${b.c})`; tc.beginPath(); tc.ellipse(b.x, b.y, 4.5, 8, 0, 0, 7); tc.fill();
+      circle(tc, b.x-1.5, b.y-3, 1.6, "rgba(255,255,255,.85)");
+      tc.fillStyle = "#1c2b20"; tc.fillRect(b.x-3.5, b.y-11, 7, 5);
+    });
+    if (!still) requestAnimationFrame(frame);
+  }
+  addEventListener("resize", () => { resize(); if (still) frame(0); });
+  resize(); requestAnimationFrame(frame);
+})();
+
+const $app = document.getElementById("app");
+const $warn = document.getElementById("warn");
+const store = (s) => ({
+  get(k){ try { return JSON.parse(s().getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { s().setItem(k, JSON.stringify(v)); } catch(e){} }
+});
+const local = store(() => localStorage), session = store(() => sessionStorage);
+
+function h(tag, props, ...kids){
+  const el = document.createElement(tag);
+  Object.assign(el, props || {});
+  el.append(...kids.flat().filter(k => k !== null && k !== false && k !== undefined));
+  return el;
+}
+const show = (...kids) => $app.replaceChildren(...kids.filter(Boolean));
+function warn(msg){ $warn.textContent = msg || ""; $warn.hidden = !msg; }
+const norm = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+const lines = (s) => s.split("\n").map(x => x.trim()).filter(Boolean);
+const clean = (s) => String(s || "").replace(/\s+/g, " ").trim().slice(0, 24);
+
+function connect(broker, onUp){
+  if (!window.mqtt){ warn("No s'ha pogut carregar el joc. Comprova la connexió a internet i recarrega la pàgina."); return null; }
+  const c = mqtt.connect(BROKERS[broker], {reconnectPeriod: 2000, connectTimeout: 8000});
+  c.on("connect", () => { warn(""); onUp(c); });
+  c.on("offline", () => warn("Sense connexió. Tornant a connectar…"));
+  c.on("error", () => warn("Problema de connexió. Tornant a provar…"));
+  return c;
+}
+const parse = (buf) => { try { return JSON.parse(buf.toString()); } catch(e){ return null; } };
+
+/* ---------- INICI ---------- */
+function home(){
+  const code = h("input", {id:"code", inputMode:"numeric", maxLength:6, autocomplete:"off", placeholder:"6 números", value:location.hash.replace(/\D/g,"").slice(0,6)});
+  const name = h("input", {id:"name", maxLength:24, autocomplete:"off", placeholder:"El teu nom", value:session.get("name") || ""});
+  const err = h("p", {role:"alert"});
+  const form = h("form", {className:"card"},
+    h("label", null, "Codi de la partida", code),
+    h("label", null, "Com et dius?", name),
+    h("button", {type:"submit", className:"green"}, "Entrar"), err);
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const c = code.value.trim(), n = clean(name.value);
+    if (!/^[12]\d{5}$/.test(c)){ err.textContent = "El codi són 6 números. Mira'l a la pantalla."; return; }
+    if (!n){ err.textContent = "Escriu el teu nom."; return; }
+    player(c, n);
+  };
+  const saved = local.get("host");
+  show(h("h1", null, "Qui de la classe?"),
+    h("p", null, "Edició de Nadal 🎅 Surt una pregunta i tothom vota un company o companya."),
+    form,
+    h("div", {className:"row"},
+      h("button", {className:"plain", onclick:setup}, "Crear una partida"),
+      saved && h("button", {className:"plain", onclick:() => host(saved)}, "Continuar la partida " + saved.code)));
+}
+
+/* ---------- QUI PORTA EL JOC ---------- */
+function setup(){
+  const names = h("textarea", {id:"names", value:local.get("names") || "", placeholder:"Un nom per línia"});
+  const qs = h("textarea", {id:"qs", value:local.get("qs") || PREGUNTES.join("\n")});
+  const secs = h("input", {id:"secs", type:"number", min:10, max:120, value:30});
+  const perQ = h("div", {style:"display:flex;flex-direction:column;gap:10px"});
+  const fill = () => perQ.replaceChildren(...lines(qs.value).map(q => mediaFields(q, dibuix(q) + " " + q)));
+  qs.onchange = fill;
+  dbReady.then(() => { fill(); general.replaceChildren(mediaFields("*", "Cançó per a totes les preguntes")); });
+  const general = h("div");
+  show(h("h2", null, "Prepara la partida"),
+    h("div", {className:"card"},
+      h("label", null, "Noms de la classe", names),
+      h("p", null, "Els qui entrin a la partida s'afegeixen sols. Posa aquí els qui no hi seran."),
+      h("label", null, "Preguntes (una per línia)", qs),
+      h("label", null, "Segons per respondre", secs),
+      general,
+      h("b", null, "Imatge i música de cada pregunta (opcional)"),
+      h("p", null, "Cada pregunta té la seva. Si no hi poses res, surt un dibuix i una melodia diferent."),
+      perQ,
+      h("button", {className:"green", onclick:() => {
+        local.set("names", names.value); local.set("qs", qs.value);
+        const questions = lines(qs.value);
+        host({code:null, extra:lines(names.value).map(clean), questions:questions.length ? questions : PREGUNTES.slice(),
+          secs:Math.min(120, Math.max(10, +secs.value || 30)), players:{}, phase:"lobby", i:0, votes:{}, history:[]});
+      }}, "Crear partida")),
+    h("button", {className:"plain", onclick:home}, "Tornar"));
+}
+
+function host(g){
+  let client = null, ends = Date.now() + g.secs * 1000, ui = "";
+  const fresh = !g.code;
+  const roster = () => {
+    const seen = new Map();
+    [...g.extra, ...Object.values(g.players)].forEach(n => { if (n && !seen.has(norm(n))) seen.set(norm(n), n); });
+    return [...seen.values()].sort((a,b) => a.localeCompare(b, "ca"));
+  };
+  const tally = () => {
+    const m = {};
+    Object.values(g.votes).forEach(n => m[n] = (m[n] || 0) + 1);
+    return Object.entries(m).sort((a,b) => b[1] - a[1]);
+  };
+  const left = () => Math.max(0, Math.ceil((ends - Date.now()) / 1000));
+  const winners = (t) => t.filter(x => x[1] === t[0][1]).map(x => x[0]).join(" i ");
+
+  function send(){
+    local.set("host", g);
+    if (!client || !client.connected) return;
+    client.publish(ROOT + g.code + "/state", JSON.stringify({
+      phase:g.phase, i:g.i, text:g.questions[g.i], left:left(), names:roster(),
+      players:g.players, voted:Object.keys(g.votes), top:g.phase === "results" ? tally().slice(0,5) : []
+    }), {retain:true});
+  }
+  function sendImage(){
+    const m = media.get(g.questions[g.i]);
+    if (client && client.connected) client.publish(ROOT + g.code + "/img", JSON.stringify({i:g.i, src:(m && m.image) || null}), {retain:true});
+  }
+  function ask(){ g.phase = "question"; g.votes = {}; ends = Date.now() + g.secs * 1000; sendImage(); playMusic(g.questions[g.i]); update(); }
+  function reveal(){
+    g.phase = "results";
+    stopMusic();
+    const t = tally();
+    if (t.length) g.history.push([g.questions[g.i], winners(t)]);
+    update();
+  }
+  function next(){
+    if (g.i + 1 >= g.questions.length){ g.phase = "end"; update(); }
+    else { g.i++; ask(); }
+  }
+  function update(){ send(); render(); }
+
+  function bars(){
+    const t = tally(), max = t.length ? t[0][1] : 1;
+    if (!t.length) return h("p", null, "Ningú ha votat aquesta vegada.");
+    return h("div", {className:"card", style:"background:transparent;color:#fff;padding:0"},
+      t.slice(0,5).map(([n,v]) => h("div", {className:"bar"},
+        h("span", null, h("b", null, n), h("b", null, v + (v === 1 ? " vot" : " vots"))),
+        h("div", {className:"track"}, h("div", {className:"fill", style:"width:" + (100 * v / max) + "%"})))));
+  }
+
+  // Només es redibuixa tot quan canvia la fase, per no esborrar el que s'està escrivint.
+  function render(){
+    const key = g.phase + g.i, total = Object.keys(g.players).length;
+    if (key !== ui){
+      ui = key;
+      if (g.phase === "lobby"){
+        const link = location.protocol.startsWith("http") ? location.href.split("#")[0] + "#" + g.code : "";
+        show(h("p", null, "Entreu a la pàgina i escriviu aquest codi"),
+          h("div", {className:"code"}, g.code),
+          link ? h("p", {style:"overflow-wrap:anywhere"}, link) : h("p", {className:"warn"}, "Aquest fitxer està obert només al teu aparell. Perquè els altres entrin, cal penjar-lo a internet."),
+          h("h2", {id:"count"}), h("div", {className:"chips", id:"chips"}),
+          h("button", {className:"green", onclick:ask}, "Començar"));
+      } else if (g.phase === "question"){
+        show(h("p", null, "Pregunta " + (g.i + 1) + " de " + g.questions.length + " · codi " + g.code),
+          h("h2", null, g.questions[g.i]),
+          picture(g.questions[g.i], (media.get(g.questions[g.i]) || {}).image),
+          h("div", {className:"big", id:"time"}), h("p", {id:"count"}),
+          h("button", {className:"red", onclick:reveal}, "Mostrar resultats"));
+      } else if (g.phase === "results"){
+        const own = h("input", {id:"own", placeholder:"Escriu una pregunta teva (opcional)", maxLength:140, autocomplete:"off"});
+        show(h("h2", null, g.questions[g.i]), bars(),
+          h("p", {id:"count"}), own,
+          h("div", {className:"row"},
+            h("button", {className:"green", onclick:() => {
+              const q = own.value.trim();
+              if (q) g.questions.splice(g.i + 1, 0, q);
+              next();
+            }}, "Següent pregunta"),
+            h("button", {className:"plain", onclick:() => { stopMusic(); g.phase = "end"; update(); }}, "Acabar")));
+      } else {
+        show(h("h1", null, "Final!"),
+          h("div", {className:"card"}, g.history.length ? g.history.map(([q,w]) => h("div", null, h("p", null, q), h("b", null, w))) : h("p", null, "No hi ha cap resultat.")),
+          h("button", {className:"plain", onclick:() => {
+            client.publish(ROOT + g.code + "/state", "", {retain:true});
+            client.publish(ROOT + g.code + "/img", "", {retain:true});
+            client.end(); try { localStorage.removeItem("host"); } catch(e){}
+            clearInterval(timer); home();
+          }}, "Tancar la partida"));
+      }
+    }
+    const count = document.getElementById("count");
+    if (count) count.textContent = g.phase === "question" ? Object.keys(g.votes).length + " de " + total + " han respost"
+      : g.phase === "lobby" ? total + (total === 1 ? " persona dins" : " persones dins") : "";
+    const chips = document.getElementById("chips");
+    if (chips) chips.replaceChildren(...Object.entries(g.players).map(([id,n]) =>
+      h("button", {className:"chip", title:"Treure " + n, onclick:() => { delete g.players[id]; (g.kicked = g.kicked || []).push(id); update(); }}, n + " ✕")));
+    const time = document.getElementById("time");
+    if (time) time.textContent = left() + " s";
+  }
+
+  function onMessage(topic, buf){
+    const m = parse(buf);
+    if (!m || typeof m.id !== "string" || (g.kicked || []).includes(m.id)) return;
+    if (m.t === "join"){
+      const base = clean(m.name);
+      if (!base) return;
+      if (!g.players[m.id]){
+        let n = base, k = 2;
+        while (Object.values(g.players).some(x => norm(x) === norm(n))) n = base + " " + k++;
+        g.players[m.id] = n;
+      }
+      update();
+    } else if (m.t === "vote" && g.phase === "question" && m.i === g.i && g.players[m.id]){
+      const match = roster().find(n => norm(n) === norm(m.name));
+      if (!match) return;
+      g.votes[m.id] = match;
+      if (Object.keys(g.votes).length >= Object.keys(g.players).length) reveal();
+      else update();
+    }
+  }
+
+  let beat = 0;
+  const timer = setInterval(() => {
+    if (!client) return;
+    if (g.phase === "question" && left() === 0) reveal();
+    else { if (++beat % 3 === 0) send(); render(); }
+  }, 1000);
+
+  function start(broker){
+    if (fresh) g.code = String(broker + 1) + String(Math.floor(Math.random() * 100000)).padStart(5, "0");
+    show(h("h2", null, "Connectant…"));
+    let up = false;
+    const c = connect(broker, (cl) => {
+      up = true; client = cl;
+      cl.subscribe(ROOT + g.code + "/p", () => { ui = ""; if (g.phase === "question") sendImage(); update(); });
+    });
+    if (!c) return;
+    c.on("message", onMessage);
+    // Si el primer servidor no respon, es prova l'altre (només en partides noves).
+    if (fresh && broker + 1 < BROKERS.length) setTimeout(() => { if (!up){ c.end(true); start(broker + 1); } }, 9000);
+  }
+  show(h("h2", null, "Connectant…"));
+  dbReady.then(() => start(fresh ? 0 : +g.code[0] - 1));
+}
+
+/* ---------- JUGADORS ---------- */
+function player(code, name){
+  session.set("name", name);
+  const id = session.get("id") || Math.random().toString(36).slice(2, 10);
+  session.set("id", id);
+  let pic = null, state = null, ui = "", vote = null, seen = Date.now(), client = null;
+  const say = (m) => { if (client && client.connected) client.publish(ROOT + code + "/p", JSON.stringify(Object.assign({id}, m))); };
+  const join = () => say({t:"join", name});
+
+  function quit(){ clearInterval(timer); if (client) client.end(true); warn(""); home(); }
+  const back = () => h("button", {className:"plain", onclick:quit}, "Sortir");
+
+  function render(){
+    if (!state){ show(h("h2", null, "Buscant la partida " + code + "…"), h("p", null, "Si triga molt, revisa el codi."), back()); ui = ""; return; }
+    const inside = !!state.players[id];
+    const voted = state.voted.includes(id);
+    const src = pic && pic.i === state.i ? pic.src : null;
+    const key = [inside, state.phase, state.i, voted || !!vote, !!src].join("|");
+    if (key === ui) return;
+    ui = key;
+    if (!inside){ show(h("h2", null, "Entrant…"), back()); return; }
+    if (state.phase === "lobby"){
+      show(h("h1", null, "Ja hi ets!"), h("h2", null, state.players[id]), h("p", null, "Espera que comenci la partida."), back());
+    } else if (state.phase === "question"){
+      if (voted || vote){
+        show(h("h2", null, voted ? "Vot enviat" : "Enviant el vot…"), h("p", null, "Mira la pantalla per veure els resultats."));
+        return;
+      }
+      const input = h("input", {id:"who", placeholder:"Escriu un nom…", autocomplete:"off", maxLength:24});
+      const opts = h("div", {className:"opts"});
+      const pick = (n) => { vote = {t:"vote", i:state.i, name:n}; say(vote); render(); };
+      const filter = () => {
+        const f = norm(input.value);
+        const found = state.names.filter(n => norm(n).includes(f));
+        opts.replaceChildren(...(found.length ? found.map(n => h("button", {type:"button", onclick:() => pick(n)}, n))
+          : [h("p", null, "No hi ha ningú amb aquest nom.")]));
+      };
+      input.oninput = filter;
+      const form = h("form", {onsubmit:(e) => {
+        e.preventDefault();
+        const f = norm(input.value);
+        const found = state.names.filter(n => norm(n).includes(f));
+        const hit = state.names.find(n => norm(n) === f) || (f && found.length === 1 ? found[0] : null);
+        if (hit) pick(hit);
+      }}, input);
+      show(h("h2", null, state.text), picture(state.text, src), form, opts);
+      filter();
+    } else if (state.phase === "results"){
+      const top = state.top;
+      show(h("p", null, state.text),
+        h("h1", null, top.length ? top.filter(x => x[1] === top[0][1]).map(x => x[0]).join(" i ") : "Cap vot"),
+        h("p", null, "Espera la següent pregunta."));
+    } else {
+      show(h("h1", null, "S'ha acabat!"), h("p", null, "Gràcies per jugar."), back());
+    }
+  }
+
+  client = connect(+code[0] - 1, (c) => { c.subscribe(ROOT + code + "/img"); c.subscribe(ROOT + code + "/state", join); });
+  if (!client) return;
+  client.on("message", (topic, buf) => {
+    const m = parse(buf);
+    if (topic.endsWith("/img")){ pic = m; if (state) render(); return; }
+    if (!m || !m.players){ state = null; render(); return; }
+    if (!state || state.i !== m.i || m.phase !== "question") vote = null;
+    state = m; seen = Date.now(); render();
+  });
+  const timer = setInterval(() => {
+    if (state && !state.players[id]) join();
+    else if (!state) join();
+    else if (vote && !state.voted.includes(id)) say(vote);
+    if (state && state.phase !== "end") warn(Date.now() - seen > 12000 ? "La pantalla principal no respon. Espera un moment." : "");
+  }, 3000);
+  render();
+}
+
+home();
+</script>
+</body>
+</html>
